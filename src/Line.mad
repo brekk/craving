@@ -1,0 +1,27 @@
+import List from "List"
+
+
+
+// bind content to a specific location
+// location remains static but the content can be
+// mapped
+export type Line a = Line(Integer, a)
+
+instance Functor Line {
+  map = (fn, l) => where(l) {
+    Line(n, x) =>
+      Line(n, fn(x))
+  }
+}
+
+export content = where {
+  Line(_, x) =>
+    x
+}
+
+export line = where {
+  Line(n, _) =>
+    n
+}
+
+export type Block = Block(Integer, Integer, List String)

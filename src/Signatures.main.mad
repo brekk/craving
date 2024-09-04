@@ -13,105 +13,25 @@ import PB from "PartyBus"
 import Ext from "@/External"
 import { compoundAny } from "@/Function"
 import { TAGS } from "@/Log"
+import {
+  categorizeParsed,
+  cleanStructures,
+  findSignatures,
+  flattenMultiList,
+  nixAlias,
+  nixExport,
+  nixType,
+  pairsToStringTuples,
+} from "@/Signature"
 
 
-
-/*
-either(
-              String.contains("type"),
-              either(
-                equals("}"),
-                either(
-                  String.contains("alias"),
-                  either(String.contains("::"), String.contains("->")),
-                ),
-              ),
-            ),
-            */
-
-findSignatures = compoundAny([
-  String.contains("type"),
-  // equals("}"),
-  String.contains("alias"),
-  String.contains("::"),
-  String.contains("->"),
-])
-
-pairsToStringTuples = where {
-  [k, v] =>
-    #[k, v]
-
-  _ =>
-    #["?", "?"]
-}
-
-
-nixExport = String.replace("^export ", "")
-nixAlias = String.replace("^alias ", "")
-nixType = String.replace("^type ", "")
-
-flattenMultiList = pipe(
-  map(String.trim),
-  String.join("\n"),
-  String.replace("\n", " "),
-)
-
-/*
-types: pipe(
-  map(
-    pipe(
-      nixExport,
-      nixType,
-    ),
-  ),
-)(types),
-*/
-
-categorizeParsed = (agg, entry) => where(agg) {
-  { types, aliases, signatures } =>
-    if (String.contains("type", entry)) {
-      ({ types: List.append(entry, types), aliases, signatures })
-    } else if (String.contains("alias", entry)) {
-      ({ types, aliases: List.append(entry, aliases), signatures })
-    } else {
-      ({ types, aliases, signatures: List.append(entry, signatures) })
-    }
-}
-
-cleanStructures = where {
-  { signatures, aliases, types } =>
-    (
-      {
-        signatures: pipe(
-          map(
-            pipe(
-              String.split(" :: "),
-              pairsToStringTuples,
-            ),
-          ),
-          Dict.fromList,
-        )(signatures),
-        aliases: pipe(
-          map(
-            pipe(
-              nixExport,
-              nixAlias,
-              String.split(" = "),
-              pairsToStringTuples,
-            ),
-          ),
-          Dict.fromList,
-        )(aliases),
-        types,
-      }
-    )
-}
 
 main = (args) => {
   pipe(
-    IO.pTrace("YO"),
+    // grab args
     List.nth(1),
     fromMaybe(""),
+    // read a file
     File.read,
     // read a file and group blocks
     map(
