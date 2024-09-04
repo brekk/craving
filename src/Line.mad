@@ -1,4 +1,5 @@
 import List from "List"
+import String from "String"
 
 
 
@@ -25,3 +26,40 @@ export line = where {
 }
 
 export type Block = Block(Integer, Integer, List String)
+
+enline :: List String -> List (Line String)
+export enline = (strs) => pipe(
+  List.zip(List.range(0, List.length(strs))),
+  map(where { #[n, l] => Line(n, l) }),
+)(strs)
+
+export isIndented = pipe(
+  content,
+  String.startsWith(" "),
+)
+
+export marks = pipe(
+  content,
+  String.toList,
+  List.reduce(
+    (ledger, char) => where(ledger) {
+      { c, b, p } =>
+        if (char == '{') {
+          { c: c + 1, b, p }
+        } else if (char == '}') {
+          { c: c - 1, b, p }
+        } else if (char == ']') {
+          { c, b: b - 1, p }
+        } else if (char == '[') {
+          { c, b: b + 1, p }
+        } else if (char == '(') {
+          { c, b, p: p + 1 }
+        } else if (char == ')') {
+          { c, b, p: p - 1 }
+        } else {
+          { c, b, p }
+        }
+    },
+    { c: 0, b: 0, p: 0 },
+  ),
+)

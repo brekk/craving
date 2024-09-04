@@ -12,6 +12,7 @@ import PB from "PartyBus"
 
 import Ext from "@/External"
 import { compoundAny } from "@/Function"
+import { enline, marks } from "@/Line"
 import { TAGS } from "@/Log"
 import {
   categorizeParsed,
@@ -26,6 +27,41 @@ import {
 
 
 
+groupBlocks = pipe(
+  String.split("\n\n"),
+  map(String.split("\n")),
+  map(List.reject(String.isEmpty)),
+  List.reject(List.isEmpty),
+)
+
+parseAndStructureContent = pipe(
+  // get signatures
+  map(List.filter(findSignatures)),
+  // clean empty matches
+  List.reject(List.isEmpty),
+  // remove imports
+  List.reject(
+    pipe(
+      List.first,
+      map(String.startsWith("import")),
+      fromMaybe(false),
+    ),
+  ),
+  // kill comments
+  map(List.reject(String.startsWith("//"))),
+  PB.env(TAGS.parse, "parsed"),
+  // map names to sigs
+  map(flattenMultiList),
+  PB.env(PB.tagWithScope("parse", ["flatten"]), "flattened"),
+  List.reduce(categorizeParsed, { types: [], aliases: [], signatures: [] }),
+  cleanStructures,
+)
+// read a file and group blocks
+// map(groupBlocks),
+// parse and structure stuff
+// map(parseAndStructureContent),
+// PB.env(TAGS.parse, "raw!"),
+
 main = (args) => {
   pipe(
     // grab args
@@ -33,39 +69,15 @@ main = (args) => {
     fromMaybe(""),
     // read a file
     File.read,
-    // read a file and group blocks
+    map(PB.env(TAGS.parse, "pre parse!")),
     map(
       pipe(
-        String.split("\n\n"),
-        map(String.split("\n")),
-        map(List.reject(String.isEmpty)),
-        List.reject(List.isEmpty),
+        String.split("\n"),
+        enline,
+        map(marks),
       ),
     ),
-    map(
-      pipe(
-        // get signatures
-        map(List.filter(findSignatures)),
-        // clean empty matches
-        List.reject(List.isEmpty),
-        // remove imports
-        List.reject(
-          pipe(
-            List.first,
-            map(String.startsWith("import")),
-            fromMaybe(false),
-          ),
-        ),
-        map(List.reject(String.startsWith("//"))),
-        PB.env(TAGS.parse, "parsed"),
-        // map names to sigs
-        map(flattenMultiList),
-        PB.env(PB.tagWithScope("parse", ["flatten"]), "flattened"),
-        List.reduce(categorizeParsed, { types: [], aliases: [], signatures: [] }),
-        cleanStructures,
-      ),
-    ),
-    // PB.env(TAGS.parse, "raw!"),
+    map(PB.env(TAGS.parse, "post parse!")),
     Wish.fulfill(
       pipe(
         IO.pTrace("BAD"),

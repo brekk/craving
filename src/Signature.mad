@@ -1,44 +1,13 @@
 import Dict from "Dictionary"
-import File from "File"
-import { always, either, equals, noop } from "Function"
-import IO from "IO"
 import List from "List"
-import { fromMaybe } from "Maybe"
-import { pShow } from "Show"
 import String from "String"
-import Wish from "Wish"
 
 import PB from "PartyBus"
 
-import Ext from "@/External"
 import { compoundAny } from "@/Function"
 import { TAGS } from "@/Log"
 
 
-
-// bind content to a specific location
-// location remains static but the content can be
-// mapped
-export type Line a = Line(Integer, a)
-
-instance Functor Line {
-  map = (fn, l) => where(l) {
-    Line(n, x) =>
-      Line(n, fn(x))
-  }
-}
-
-export content = where {
-  Line(_, x) =>
-    x
-}
-
-export line = where {
-  Line(n, _) =>
-    n
-}
-
-export type Block = Block(Integer, Integer, List String)
 
 // this needs rework once we make Line a thing
 export findSignatures = compoundAny([
