@@ -12,7 +12,7 @@ import PB from "PartyBus"
 
 import Ext from "@/External"
 import { compoundAny } from "@/Function"
-import { enline, marks } from "@/Line"
+import { enline, markmask, marks } from "@/Line"
 import { TAGS } from "@/Log"
 import {
   categorizeParsed,
@@ -74,7 +74,7 @@ main = (args) => {
       pipe(
         String.split("\n"),
         enline,
-        map(marks),
+        map(markmask),
       ),
     ),
     map(PB.env(TAGS.parse, "post parse!")),

@@ -60,6 +60,52 @@ export marks = pipe(
           { c, b, p }
         }
     },
+    // curlies
+    // brackets
+    // parens
     { c: 0, b: 0, p: 0 },
   ),
+)
+
+import IO from "IO"
+
+
+
+MASK = {
+  CURLY_OPEN: 1 << 6,
+  BRACKET_OPEN: 1 << 5,
+  PARENS_OPEN: 1 << 4,
+  CURLY_CLOSE: 1 << 3,
+  BRACKET_CLOSE: 1 << 2,
+  PARENS_CLOSE: 1 << 1,
+}
+
+export markmask = pipe(
+  IO.pTrace("RAW!"),
+  marks,
+  where {
+    { c, b, p } =>
+      do {
+        co = c > 0 ? MASK.CURLY_OPEN : 0
+        cc = c < 0 ? MASK.CURLY_CLOSE : 0
+        bo = b > 0 ? MASK.BRACKET_OPEN : 0
+        bc = b < 0 ? MASK.BRACKET_CLOSE : 0
+        po = p > 0 ? MASK.PARENS_OPEN : 0
+        pc = p < 0 ? MASK.PARENS_CLOSE : 0
+        sum = co + cc + bo + bc + po + pc
+        IO.pTrace("bitmasking!", { sum, co, cc, bo, bc, po, pc })
+        IO.pTrace(
+          "?@?@?",
+          {
+            co: (sum & MASK.CURLY_OPEN) == MASK.CURLY_OPEN,
+            cc: (sum & MASK.CURLY_CLOSE) == MASK.CURLY_CLOSE,
+            bo: (sum & MASK.BRACKET_OPEN) == MASK.BRACKET_OPEN,
+            bc: (sum & MASK.BRACKET_CLOSE) == MASK.BRACKET_CLOSE,
+            po: (sum & MASK.PARENS_OPEN) == MASK.PARENS_OPEN,
+            pc: (sum & MASK.PARENS_CLOSE) == MASK.PARENS_CLOSE,
+          },
+        )
+        return sum
+      }
+  },
 )
