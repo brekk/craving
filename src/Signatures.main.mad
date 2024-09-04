@@ -15,6 +15,27 @@ import { TAGS } from "@/Log"
 
 
 
+/*
+either(
+              String.contains("type"),
+              either(
+                equals("}"),
+                either(
+                  String.contains("alias"),
+                  either(String.contains("::"), String.contains("->")),
+                ),
+              ),
+            ),
+            */
+
+findSignatures = compoundAny([
+  String.contains("type"),
+  equals("}"),
+  String.contains("alias"),
+  String.contains("::"),
+  String.contains("->"),
+])
+
 main = (args) => {
   pipe(
     IO.pTrace("YO"),
@@ -33,20 +54,7 @@ main = (args) => {
     map(
       pipe(
         // get signatures
-        map(
-          List.filter(
-            either(
-              String.contains("type"),
-              either(
-                equals("}"),
-                either(
-                  String.contains("alias"),
-                  either(String.contains("::"), String.contains("->")),
-                ),
-              ),
-            ),
-          ),
-        ),
+        map(List.filter(findSignatures)),
         // clean empty matches
         List.reject(List.isEmpty),
         // remove imports
@@ -67,6 +75,7 @@ main = (args) => {
             // String.split(" :: "),
 
 
+
           ),
         ),
         PB.env(TAGS.parse, "raw!"),
@@ -80,6 +89,7 @@ main = (args) => {
         //   },
         // ),
         // Dict.fromList,
+
 
       ),
     ),
