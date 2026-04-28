@@ -92,7 +92,7 @@ export markmask = pipe(
         bc = b < 0 ? MASK.BRACKET_CLOSE : 0
         po = p > 0 ? MASK.PARENS_OPEN : 0
         pc = p < 0 ? MASK.PARENS_CLOSE : 0
-        sum = co + cc + bo + bc + po + pc
+        sum = co | cc | bo | bc | po | pc
         IO.pTrace("bitmasking!", { sum, co, cc, bo, bc, po, pc })
         IO.pTrace(
           "?@?@?",
