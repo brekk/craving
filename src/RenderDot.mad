@@ -10,8 +10,8 @@ import List from "List"
 import Set from "Set"
 import { join } from "String"
 
-import { contrastBlack, fromHexString, toTupleFloat } from "Dye"
-import { intFromHex } from "Dye/Hexadecimal"
+import { contrastBlack, fromHexString, toTupleFloat } from "dye"
+import { intFromHex } from "dye/Hexadecimal"
 
 import {
   External,
@@ -86,6 +86,12 @@ export cluster = (attrs, n, body) => `subgraph "${n}" {
   ${renderAttributes(2, attrs)}
   ${body}
 }`
+
+
+
+
+
+
 
 nodeStyle = mappend("node ")
 

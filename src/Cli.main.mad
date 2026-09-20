@@ -29,8 +29,7 @@ import { theme } from "@/Theme/OhNo"
 
 
 type Barf = Barf(String)
-
-main = () => {
+main = (args) => {
   // IO.putLine("Hello World!")
   mJson = pipe(
     File.read,
@@ -51,7 +50,7 @@ main = () => {
         [
           #["bgcolor", `"#121212"`],
           #["layout", "sfdp"],
-          // #["splines", "ortho"],
+          #["splines", "ortho"],
           #["esep", "0.1"],
           #["ranksep", "2"],
           #["overlap", "scalex"],
@@ -69,5 +68,6 @@ main = () => {
         noop,
       ),
     ),
-  )(Wish.good(categorize(["./src/Main.mad", "./src/Mermaid.main.mad"])))
+  )(Wish.good(categorize(List.drop(1, args))))
+  // , "./src/Mermaid.main.mad"])))
 }

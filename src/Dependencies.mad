@@ -202,10 +202,7 @@ export categorize = (exclude, madlibJson, dependencies) => pipe(
     pipe(
       Set.toList,
       map(categorizeMadDeps(madDeps)),
-      // reject(isPrelude),
-
-
-
+      /* reject(isPrelude),*/
     ),
     dependencies,
   ),
@@ -225,7 +222,7 @@ export allDeps = pipe(
 export slug = pipe(
   name,
   replace("@", "_"),
-  replace("[\/.]", ""),
-  replace("\.mad$", ""),
+  replace("[\\/.]", ""),
+  replace("\\.mad$", ""),
   toLower,
 )
