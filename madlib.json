@@ -7,19 +7,19 @@
   },
   "dependencies": [
     {
-      "url": "https://github.com/brekk/party-bus/archive/refs/tags/v0.0.8.zip",
+      "url": "https://github.com/brekk/party-bus/archive/refs/tags/v0.3.1.zip",
       "description": "PartyBus",
-      "minVersion": "0.0.8"
+      "minVersion": "0.3.1"
     },
     {
-      "url": "https://github.com/brekk/study/archive/refs/tags/v0.0.4.zip",
+      "url": "https://github.com/brekk/study/archive/refs/tags/v0.0.7.zip",
       "description": "Study",
-      "minVersion": "0.0.4"
+      "minVersion": "0.0.7"
     },
     {
-      "url": "https://github.com/brekk/dye/archive/refs/tags/v0.0.10.zip",
+      "url": "https://github.com/brekk/dye/archive/refs/tags/v0.0.11.zip",
       "description": "Dye",
-      "minVersion": "0.0.10"
+      "minVersion": "0.0.11"
     }
   ]
 }
