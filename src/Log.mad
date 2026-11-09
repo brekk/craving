@@ -1,10 +1,29 @@
-import { tag, tagWithScope } from "PartyBus"
+/* ★★★ craving@0.0.1 ★★★
+ * THIS FILE AUTOMATICALLY GENERATED FROM SOURCE: craving.clown-car
+ */
+
+import Party from "PartyBus"
 
 
 
-export TAGS = {
-  parse: tag("parse"),
-  parseSignature: tagWithScope("parse", ["signature"]),
-  debug: tag("debug"),
-  warn: tag("warn"),
+export tags = {
+  craving: Party.tag("craving"),
+  parse: Party.tagWithScope("craving", ["parse"]),
+  parseSignature: Party.tagWithScope("craving", ["parseSignature"]),
+  debug: Party.tagWithScope("craving", ["debug"]),
+  warn: Party.tagWithScope("craving", ["warn"]),
+}
+export env = {
+  craving: Party.env(tags.craving),
+  parse: Party.env(tags.parse),
+  parseSignature: Party.env(tags.parseSignature),
+  debug: Party.env(tags.debug),
+  warn: Party.env(tags.warn),
+}
+export tapped = {
+  craving: Party.tap(env.craving),
+  parse: Party.tap(env.parse),
+  parseSignature: Party.tap(env.parseSignature),
+  debug: Party.tap(env.debug),
+  warn: Party.tap(env.warn),
 }

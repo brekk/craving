@@ -44,7 +44,6 @@ printNode = (dep) => {
     mappend($, `${color};`),
   )(dep)
 }
-
 printNodesWithStyle :: Integer -> String -> List MadDependency -> String
 printNodesWithStyle = (i, pre, xs) => {
   return pipe(
@@ -59,15 +58,12 @@ printNodesWithStyle = (i, pre, xs) => {
     mod(mappend(indent(i, pre ++ ";\n"))),
   )(xs)
 }
-
 export alias Attribute = #[String, String]
-
 renderAttribute :: Attribute -> String
 renderAttribute = where {
   #[k, v] =>
     `${k}=${v};`
 }
-
 renderAttributes :: Integer -> List Attribute -> String
 renderAttributes = (i, attrs) => pipe(
   map(
@@ -78,7 +74,6 @@ renderAttributes = (i, attrs) => pipe(
   ),
   unlines,
 )(attrs)
-
 cluster :: List Attribute -> String -> String -> String
 export cluster = (attrs, n, body) => `subgraph "${n}" {
   label="${n}";
@@ -86,15 +81,7 @@ export cluster = (attrs, n, body) => `subgraph "${n}" {
   ${renderAttributes(2, attrs)}
   ${body}
 }`
-
-
-
-
-
-
-
 nodeStyle = mappend("node ")
-
 printStyledNodesDeclarationBlock :: Integer
   -> String
   -> (MadDependency -> Boolean)
@@ -116,7 +103,6 @@ printStyledNodesDeclarationBlock = (i, title, select, pre, xs) => {
     mappend(com ++ "\n"),
   )(xs)
 }
-
 renderNodes :: AppliedTheme -> Integer -> List MadDependency -> String
 renderNodes = (theme, i, x) => pipe(
   (raw) => {
@@ -142,13 +128,11 @@ renderNodes = (theme, i, x) => pipe(
   },
   unlines,
 )(x)
-
 declareNodes :: AppliedTheme -> Set MadDependency -> String
 export declareNodes = (theme, deps) => pipe(
   Set.toList,
   renderNodes(theme, 1),
 )(deps)
-
 // TEEN GIRL SQUAD
 arrowd :: String -> MadDependency -> MadDependency -> String
 arrowd = (style, a, z) => {
@@ -164,8 +148,6 @@ arrowd = (style, a, z) => {
     mappend($, mod(sandwich(" [", "]"), style ++ color) ++ ";"),
   )(" -> ")
 }
-
-
 relationshipRules :: AppliedTheme -> MadDependency -> MadDependency -> String
 relationshipRules = (theme, _a, _z) => {
   draw = arrowd($, _z, _a)
@@ -183,7 +165,6 @@ relationshipRules = (theme, _a, _z) => {
       draw("")
   }
 }
-
 relate :: AppliedTheme -> MadDependency -> List MadDependency -> String
 export relate = (theme, a, zs) => pipe(
   map(
@@ -194,7 +175,6 @@ export relate = (theme, a, zs) => pipe(
   ),
   unlines,
 )(zs)
-
 render :: Theme -> List Attribute -> DepMap -> String
 export render = (_theme, attrs, depMap) => {
   theme = applyTheme(_theme)

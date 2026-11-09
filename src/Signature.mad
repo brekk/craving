@@ -16,7 +16,6 @@ export findSignatures = compoundAny([
   String.contains("::"),
   String.contains("->"),
 ])
-
 export pairsToStringTuples = where {
   [k, v] =>
     #[k, v]
@@ -24,54 +23,44 @@ export pairsToStringTuples = where {
   _ =>
     #["?", "?"]
 }
-
-
 export nixExport = String.replace("^export ", "")
 export nixAlias = String.replace("^alias ", "")
 export nixType = String.replace("^type ", "")
-
 export flattenMultiList = pipe(
   map(String.trim),
   String.join("\n"),
   String.replace("\n", " "),
 )
-
-export categorizeParsed = (agg, entry) => where(agg) {
-  { types, aliases, signatures } =>
-    if (String.contains("type", entry)) {
-      ({ types: List.append(entry, types), aliases, signatures })
-    } else if (String.contains("alias", entry)) {
-      ({ types, aliases: List.append(entry, aliases), signatures })
-    } else {
-      ({ types, aliases, signatures: List.append(entry, signatures) })
-    }
+export categorizeParsed = ({ types, aliases, signatures }, entry) => if (
+  String.contains("type", entry)
+) {
+  ({ types: List.append(entry, types), aliases, signatures })
+} else if (String.contains("alias", entry)) {
+  ({ types, aliases: List.append(entry, aliases), signatures })
+} else {
+  ({ types, aliases, signatures: List.append(entry, signatures) })
 }
-
+processSignatures = pipe(
+  map(
+    pipe(
+      String.split(" :: "),
+      pairsToStringTuples,
+    ),
+  ),
+  Dict.fromList,
+)
+processAliases = pipe(
+  map(
+    pipe(
+      nixExport,
+      nixAlias,
+      String.split(" = "),
+      pairsToStringTuples,
+    ),
+  ),
+  Dict.fromList,
+)
 export cleanStructures = where {
   { signatures, aliases, types } =>
-    (
-      {
-        signatures: pipe(
-          map(
-            pipe(
-              String.split(" :: "),
-              pairsToStringTuples,
-            ),
-          ),
-          Dict.fromList,
-        )(signatures),
-        aliases: pipe(
-          map(
-            pipe(
-              nixExport,
-              nixAlias,
-              String.split(" = "),
-              pairsToStringTuples,
-            ),
-          ),
-          Dict.fromList,
-        )(aliases),
-        types,
-      }
-    )
+    ({ signatures: processSignatures(signatures), aliases: processAliases(aliases), types })
 }

@@ -1,5 +1,6 @@
 import Dict from "Dictionary"
 import { equals } from "Function"
+import Fn from "Function"
 import List from "List"
 import Set from "Set"
 import { contains, split } from "String"
@@ -8,46 +9,46 @@ import Ext from "@/External"
 
 
 
+jamSet = (k, v, dict) => Fn.ifElse(
+  Dict.includes(k),
+  Dict.update(Set.insert(v), k),
+  Dict.insert(k, Set.fromList([v])),
+  dict,
+)
 export type MatchedFile = Match(String, String) | NoMatch
+createMatchDictionary :: List MatchedFile -> Dictionary String (Set String)
+export createMatchDictionary = (ms) => List.reduce(
+  (agg, match) => where(match) {
+    Match(name, line) =>
+      jamSet(name, line, agg)
 
-combine :: List MatchedFile -> Dictionary String (Set String)
-export combine = (ms) => {
-  jam = (k, v, dict) => !Dict.includes(k, dict)
-    ? Dict.insert(k, Set.fromList([v]), dict)
-    : Dict.update((prev) => Set.insert(v, prev), k, dict)
-  return List.reduce(
-    (agg, match) => where(match) {
-      Match(name, line) =>
-        jam(name, line, agg)
+    NoMatch =>
+      agg
+  },
+  Dict.empty,
+  ms,
+)
+processRipgrepOutput = map(
+  pipe(
+    .stdout,
+    split("\n"),
+    map(
+      pipe(
+        split(":"),
+        where {
+          [name, match] =>
+            contains("spec", name) ? NoMatch : Match(name, match)
 
-      NoMatch =>
-        agg
-    },
-    Dict.empty,
-    ms,
-  )
-}
-
+          _ =>
+            NoMatch
+        },
+      ),
+    ),
+    List.reject(equals(NoMatch)),
+    createMatchDictionary,
+  ),
+)
 export search = (space) => pipe(
   Ext.run("rg"),
-  map(
-    pipe(
-      .stdout,
-      split("\n"),
-      map(
-        pipe(
-          split(":"),
-          where {
-            [name, match] =>
-              contains("spec", name) ? NoMatch : Match(name, match)
-
-            _ =>
-              NoMatch
-          },
-        ),
-      ),
-      List.reject(equals(NoMatch)),
-      combine,
-    ),
-  ),
+  processRipgrepOutput,
 )(space)

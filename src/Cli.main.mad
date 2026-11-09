@@ -49,8 +49,8 @@ main = (args) => {
         theme,
         [
           #["bgcolor", `"#121212"`],
-          #["layout", "sfdp"],
-          #["splines", "ortho"],
+          // #["layout", "sfdp"],
+          // #["splines", "ortho"],
           #["esep", "0.1"],
           #["ranksep", "2"],
           #["overlap", "scalex"],
